@@ -1,0 +1,37 @@
+services:
+  gitea:
+    image: gitea/gitea:latest
+    container_name: gitea
+    restart: unless-stopped
+    environment:
+      # Адреса, за якою Gitea доступна і з браузера (через /etc/hosts), і з контейнерів
+      - GITEA__server__DOMAIN=gitea
+      - GITEA__server__ROOT_URL=http://gitea:3000/
+      - GITEA__security__INSTALL_LOCK=true
+      # Значення "*" у новій Gitea заборонене: дозволяємо приватні мережі (docker-мережа) та loopback
+      - GITEA__security__ALLOWED_HOST_LIST=private,loopback
+    ports:
+      - "3000:3000"
+    volumes:
+      - gitea-data:/data
+
+  jenkins:
+    build: ./jenkins
+    container_name: jenkins
+    restart: unless-stopped
+    user: root
+    ports:
+      - "8080:8080"
+    volumes:
+      - jenkins-data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /opt/mlops/models:/opt/mlops/models
+
+# Спільна мережа: Jenkins бачить контейнер ml-app за іменем (http://ml-app:8000)
+networks:
+  default:
+    name: mlops-net
+
+volumes:
+  gitea-data:
+  jenkins-data:

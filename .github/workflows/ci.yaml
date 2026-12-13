@@ -1,0 +1,16 @@
+name: ci
+
+on:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t ml-app:${{ github.sha }} .
+
+      - name: Run tests
+        run: docker run --rm ml-app:${{ github.sha }} pytest -v
